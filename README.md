@@ -100,7 +100,7 @@ Once your instance is deployed, use the following Markdown:
 ## Demo 
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/DevHomes/Chibi-World/main/assets/chibi-banner%20%285%29.gif" width="850" />
+  <img src="https://raw.githubusercontent.com/DevHomes/Chibi-World/main/assets/chibi-banner%20%285%29.gif" width="200" />
 </p>
 
 ```markdown
