@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export async function GET(request: NextRequest): Promise<Response> {
   const { searchParams } = new URL(request.url);
   const config = parseChibiParams(searchParams);
-  const svg = renderChibiSvg(config);
+  const svg = renderChibiSvg(config, searchParams.get("background") === "transparent");
 
   return new Response(svg, {
     status: 200,

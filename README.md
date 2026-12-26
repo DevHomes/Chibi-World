@@ -1,6 +1,6 @@
-# readme-chibi
+# Chibi World
 
-Customizable, CSS-animated SVG chibi characters sitting on a ledge and swinging their legs for your GitHub profile `README.md`.
+Create CSS-animated SVG chibis and compose animated GIF banners for your GitHub profile `README.md`.
 
 - **100% GitHub README Compatible**: Pure inline CSS `@keyframes` + base64-inlined transparent PNG layers inside `<svg>` — zero `<script>`, zero external fonts, and zero external image requests.
 - **4 Signature Characters**: `coder`, `gamer`, `cozy`, and `mascot`, each with tuned leg-swing animations (and wagging tail on `mascot`).
@@ -86,7 +86,9 @@ pnpm install
 pnpm run dev
 ```
 
-- **Playground**: `http://localhost:3000`
+- **Homepage**: `http://localhost:3000`
+- **Character Studio**: `http://localhost:3000/studio`
+- **Banner Composer**: `http://localhost:3000/composer`
 - **Visual QA Sheet**: `http://localhost:3000/test`
 - **SVG Endpoint**: `http://localhost:3000/api/chibi?char=coder`
 
@@ -104,3 +106,31 @@ node scripts/prepare-characters.mjs
 ## Deploy to Vercel
 
 Push this repository to GitHub and import it in Vercel — `next.config.ts` already configures `outputFileTracingIncludes` for `/api/chibi` so `src/assets/**/*` is bundled automatically.
+
+## Animated Banner Composer
+
+Open `/composer` to create a single animated GIF for a GitHub profile README. In Character Studio, choose **Use in Banner Composer** to import the current character and its settings as a new layer.
+
+1. Upload a PNG, JPEG, or WebP banner, or use the included sample.
+2. Add characters from the library or import customized characters from Studio. Select a layer to adjust its size, horizontal position, and sitting offset. Use the arrows to change stacking order and the spacing control to distribute characters.
+3. Preview the original animations and export the GIF.
+4. Download the GIF and commit it to your profile repository. Enter its published image URL in the composer to copy the README snippet. The composer does not host uploads or create a permanent URL.
+
+Uploads are processed in the browser. Images are limited to 12 MB and 40 megapixels, and are resized to fit within 1000 × 600 pixels. The output includes space for dangling legs. GIF supports one-bit transparency and a limited palette, so gradients and translucent edges can lose detail.
+
+Character settings and Composer layers are kept in session storage for the current browser tab. Customized layers retain their theme palette, speed, ledge, vibe, size and speech text. Composer removes the SVG background so the banner remains visible.
+
+### Rendering
+
+The character library uses transparent, ledge-free artwork from the existing `/api/chibi` endpoint. Imported characters retain their selected ledge and palette with a transparent background. The live preview uses the SVG directly. Export pauses the browser's CSS animations and samples their computed transforms and opacity into static SVG frames, then composites them onto a canvas. A local GIF encoder writes the frames without sending the banner to a server. Export samples six seconds at 100 ms intervals. Characters with periods that do not divide six seconds can have a visible transition at the loop boundary.
+
+### Verification
+
+```bash
+pnpm run test
+pnpm run lint
+pnpm run typecheck
+pnpm run build
+```
+
+The tests cover placement, dimensions, input validation, GIF decoding and timing, character configuration transfer, and the existing character renderer. The source lint check flags explicit `any`, `var`, and debugger statements.

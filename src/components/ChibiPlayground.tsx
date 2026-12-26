@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { readConfig, STUDIO_KEY, TRANSFER_KEY } from "@/lib/composer/character-config";
 import {
   Check,
+  ArrowRight,
   Code2,
   Copy,
   FileCode2,
@@ -16,6 +19,7 @@ import {
 } from "lucide-react";
 import {
   CHARACTER_INFO,
+  DEFAULT_COLORS,
   type CharacterId,
   type LedgeId,
   MAX_TEXT_LENGTH,
@@ -71,6 +75,8 @@ const RANDOM_PHRASES = [
 ];
 
 export function ChibiPlayground() {
+  const router = useRouter();
+  const [transferError, setTransferError] = useState("");
   const [char, setChar] = useState<CharacterId>("coder");
   const [theme, setTheme] = useState<ThemeId>("dark");
   const [speed, setSpeed] = useState<SpeedId>("normal");
@@ -86,7 +92,25 @@ export function ChibiPlayground() {
 
   useEffect(() => {
     setOrigin(window.location.origin);
+    try {
+      const saved = readConfig(JSON.parse(sessionStorage.getItem(STUDIO_KEY) ?? "null"));
+      if (saved) {
+        setChar(saved.char); setTheme(saved.theme); setSpeed(saved.speed);
+        setLedge(saved.ledge); setVibe(saved.vibe); setSize(saved.size); setText(saved.text);
+      }
+    } catch { /* Storage may be unavailable. */ }
   }, []);
+
+  const currentConfig = { char, theme, speed, ledge, vibe, size, text, colors: DEFAULT_COLORS[char] };
+  const useInComposer = () => {
+    const config = readConfig(currentConfig);
+    if (!config) { setTransferError("Could not validate this character."); return; }
+    try {
+      sessionStorage.setItem(STUDIO_KEY, JSON.stringify(config));
+      sessionStorage.setItem(TRANSFER_KEY, JSON.stringify(config));
+      router.push("/composer");
+    } catch { setTransferError("Session storage is unavailable. Please enable it to transfer your character."); }
+  };
 
   const dims = SIZE_DIMENSIONS[size];
   const charMeta = CHARACTER_INFO[char];
@@ -194,64 +218,32 @@ export function ChibiPlayground() {
   const isReadmeDark = readmeMode === "dark";
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100">
-      {/* Top Header */}
-      <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-[#090d16]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-              <Sparkles className="h-4.5 w-4.5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-white">
-                  readme-chibi
-                </h1>
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
-                  4 chibis
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                CSS-animated SVG chibis for GitHub profile READMEs
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleRandomize}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:border-emerald-400 hover:bg-emerald-500/20"
-            >
-              <Shuffle className="h-3.5 w-3.5" />
-              Randomize
-            </button>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
-            </button>
-          </div>
+    <div className="studio-playground">
+      <div className="studio-intro">
+        <p className="ink-label"><span className="ink-dash" /> WORKSHOP / 01</p>
+        <h1>Character Studio</h1>
+        <p>Choose a character, tune its motion, and copy an animated embed.</p>
+        <div className="studio-intro-actions">
+          <button type="button" onClick={handleRandomize}><Shuffle size={16} /> Randomize</button>
+          <button type="button" onClick={handleReset}><RotateCcw size={16} /> Reset</button>
+          <button type="button" className="studio-transfer" onClick={useInComposer}>Use in Banner Composer <ArrowRight size={16} /></button>
         </div>
-      </header>
-
+        {transferError && <p role="alert">{transferError}</p>}
+      </div>
       {/* Main Two-Column Playground */}
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:gap-8 lg:py-8">
+      <main className="studio-grid mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:gap-8 lg:py-8">
         {/* LEFT PANEL — Customizer Controls */}
         <section
           aria-label="Chibi customization controls"
-          className="space-y-5 rounded-2xl border border-slate-800/90 bg-[#0f1523] p-5 shadow-xl shadow-black/25"
+          className="space-y-5 rounded-2xl border border-[#d2d3bf] bg-[#faf7ed] p-5 shadow-xl shadow-black/25"
         >
           {/* Character Selector Grid */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#526652]">
                 Character
               </label>
-              <span className="text-[11px] text-slate-500">{charMeta.tagline}</span>
+              <span className="text-[11px] text-[#61705a]">{charMeta.tagline}</span>
             </div>
             <div className="grid grid-cols-4 gap-2">
               {SUPPORTED_CHARACTERS.map((id) => {
@@ -265,8 +257,8 @@ export function ChibiPlayground() {
                     aria-pressed={active}
                     className={`group flex flex-col items-center rounded-xl border p-2 transition ${
                       active
-                        ? "border-emerald-400 bg-emerald-500/12 ring-2 ring-emerald-400/35"
-                        : "border-slate-800 bg-slate-950/60 hover:border-slate-600 hover:bg-slate-900/80"
+                        ? "border-[#53784f] bg-[#dce5cf] ring-2 ring-[#9eb68c]"
+                        : "border-[#d2d3bf] bg-[#f1eddf] hover:border-[#8b9d7d] hover:bg-[#e8e8d8]"
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -279,7 +271,7 @@ export function ChibiPlayground() {
                     />
                     <span
                       className={`mt-1 text-[11px] font-semibold ${
-                        active ? "text-emerald-300" : "text-slate-300"
+                        active ? "text-[#315b40]" : "text-[#355343]"
                       }`}
                     >
                       {info.label}
@@ -292,10 +284,10 @@ export function ChibiPlayground() {
 
           {/* Theme */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#526652]">
               Theme
             </label>
-            <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 p-1">
+            <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[#d2d3bf] bg-[#f1eddf] p-1">
               {THEME_OPTIONS.map((opt) => {
                 const active = theme === opt.id;
                 return (
@@ -306,8 +298,8 @@ export function ChibiPlayground() {
                     aria-pressed={active}
                     className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                       active
-                        ? "bg-emerald-500 text-slate-950 shadow-sm"
-                        : "text-slate-400 hover:bg-slate-800/80 hover:text-slate-100"
+                        ? "bg-[#315b40] text-[#fffaf0] shadow-sm"
+                        : "text-[#526652] hover:bg-[#e1e4d2] hover:text-[#244333]"
                     }`}
                   >
                     {opt.label}
@@ -319,10 +311,10 @@ export function ChibiPlayground() {
 
           {/* Swing Speed */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#526652]">
               Swing Speed
             </label>
-            <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 p-1">
+            <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-[#d2d3bf] bg-[#f1eddf] p-1">
               {SPEED_OPTIONS.map((opt) => {
                 const active = speed === opt.id;
                 return (
@@ -333,14 +325,14 @@ export function ChibiPlayground() {
                     aria-pressed={active}
                     className={`flex flex-col items-center rounded-lg px-1.5 py-1.5 transition ${
                       active
-                        ? "bg-emerald-500 text-slate-950 shadow-sm"
-                        : "text-slate-400 hover:bg-slate-800/80 hover:text-slate-100"
+                        ? "bg-[#315b40] text-[#fffaf0] shadow-sm"
+                        : "text-[#526652] hover:bg-[#e1e4d2] hover:text-[#244333]"
                     }`}
                   >
                     <span className="text-xs font-semibold">{opt.label}</span>
                     <span
                       className={`font-mono text-[10px] ${
-                        active ? "text-slate-900/80" : "text-slate-500"
+                        active ? "text-[#fffaf0]" : "text-[#61705a]"
                       }`}
                     >
                       {opt.meta}
@@ -354,10 +346,10 @@ export function ChibiPlayground() {
           {/* Ledge Style & Size */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#526652]">
                 Ledge
               </label>
-              <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-1">
+              <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#d2d3bf] bg-[#f1eddf] p-1">
                 {LEDGE_OPTIONS.map((opt) => {
                   const active = ledge === opt.id;
                   return (
@@ -368,8 +360,8 @@ export function ChibiPlayground() {
                       aria-pressed={active}
                       className={`rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition ${
                         active
-                          ? "bg-emerald-500 text-slate-950 shadow-sm"
-                          : "text-slate-400 hover:bg-slate-800/80 hover:text-slate-100"
+                          ? "bg-[#315b40] text-[#fffaf0] shadow-sm"
+                          : "text-[#526652] hover:bg-[#e1e4d2] hover:text-[#244333]"
                       }`}
                     >
                       {opt.label}
@@ -380,10 +372,10 @@ export function ChibiPlayground() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#526652]">
                 Size
               </label>
-              <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-1">
+              <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#d2d3bf] bg-[#f1eddf] p-1">
                 {SUPPORTED_SIZES.map((s) => {
                   const active = size === s;
                   const meta = SIZE_DIMENSIONS[s];
@@ -396,8 +388,8 @@ export function ChibiPlayground() {
                       title={`${meta.width}×${meta.height}px`}
                       className={`rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition ${
                         active
-                          ? "bg-emerald-500 text-slate-950 shadow-sm"
-                          : "text-slate-400 hover:bg-slate-800/80 hover:text-slate-100"
+                          ? "bg-[#315b40] text-[#fffaf0] shadow-sm"
+                          : "text-[#526652] hover:bg-[#e1e4d2] hover:text-[#244333]"
                       }`}
                     >
                       {meta.label}
@@ -411,10 +403,10 @@ export function ChibiPlayground() {
           {/* Vibe / Color Filter Presets */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#526652]">
                 Vibe Filter
               </label>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono text-[11px] text-[#61705a]">
                 {VIBE_PRESETS[vibe].label}
               </span>
             </div>
@@ -430,8 +422,8 @@ export function ChibiPlayground() {
                     aria-pressed={active}
                     className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition ${
                       active
-                        ? "border-emerald-400 bg-emerald-500/12 text-emerald-200 ring-1 ring-emerald-400/50"
-                        : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-600 hover:text-white"
+                        ? "border-[#53784f] bg-[#dce5cf] text-[#315b40] ring-1 ring-[#9eb68c]"
+                        : "border-[#d2d3bf] bg-[#f1eddf] text-[#355343] hover:border-[#8b9d7d] hover:text-[#244333]"
                     }`}
                   >
                     <span
@@ -450,11 +442,11 @@ export function ChibiPlayground() {
             <div className="flex items-center justify-between">
               <label
                 htmlFor="speech-bubble-input"
-                className="text-xs font-semibold uppercase tracking-wider text-slate-400"
+                className="text-xs font-semibold uppercase tracking-wider text-[#526652]"
               >
                 Speech Bubble
               </label>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono text-[11px] text-[#61705a]">
                 {Array.from(text).length}/{MAX_TEXT_LENGTH}
               </span>
             </div>
@@ -466,14 +458,14 @@ export function ChibiPlayground() {
                 maxLength={MAX_TEXT_LENGTH}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Optional short message..."
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-950/75 px-3 py-2.5 pr-8 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-emerald-500/70"
+                className="w-full rounded-xl border border-[#c6cbb6] bg-[#fffdf5] px-3 py-2.5 pr-8 text-sm text-[#244333] outline-none transition placeholder:text-[#61705a] focus:border-[#53784f]"
               />
               {text && (
                 <button
                   type="button"
                   onClick={() => setText("")}
                   aria-label="Clear speech bubble text"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-500 transition hover:bg-slate-800 hover:text-slate-200"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#61705a] transition hover:bg-[#e1e4d2] hover:text-[#244333]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -485,7 +477,7 @@ export function ChibiPlayground() {
                   key={phrase}
                   type="button"
                   onClick={() => setText(phrase)}
-                  className="rounded-full border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-[11px] text-slate-400 transition hover:border-slate-600 hover:text-slate-200"
+                  className="rounded-full border border-[#d2d3bf] bg-[#e8e8d8] px-2.5 py-1 text-[11px] text-[#526652] transition hover:border-[#8b9d7d] hover:text-[#244333]"
                 >
                   {phrase}
                 </button>
@@ -662,12 +654,12 @@ export function ChibiPlayground() {
           {/* Embed Snippets Card */}
           <section
             aria-label="Copy embed code"
-            className="space-y-4 rounded-2xl border border-slate-800/90 bg-[#0f1523] p-5 shadow-xl shadow-black/25"
+            className="space-y-4 rounded-2xl border border-[#d2d3bf] bg-[#faf7ed] p-5 shadow-xl shadow-black/25"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-white">Embed in your README</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="text-sm font-semibold text-[#244333]">Embed in your README</h3>
+                <p className="text-xs text-[#526652]">
                   Self-contained CSS-animated SVG — zero scripts, fonts, or external URLs.
                 </p>
               </div>
@@ -675,7 +667,7 @@ export function ChibiPlayground() {
                 <button
                   type="button"
                   onClick={() => handleCopy("markdown")}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#315b40] px-3.5 py-2 text-xs font-semibold text-[#fffaf0] transition hover:bg-[#40694b] active:scale-[0.98]"
                 >
                   {copiedType === "markdown" ? (
                     <>
@@ -692,11 +684,11 @@ export function ChibiPlayground() {
                 <button
                   type="button"
                   onClick={() => handleCopy("html")}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-100 transition hover:border-slate-500 hover:bg-slate-800 active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#c6cbb6] bg-[#e8e8d8] px-3.5 py-2 text-xs font-semibold text-[#244333] transition hover:border-[#8b9d7d] hover:bg-[#e1e4d2] active:scale-[0.98]"
                 >
                   {copiedType === "html" ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-[#3f6846]" />
                       Copied HTML
                     </>
                   ) : (
@@ -709,11 +701,11 @@ export function ChibiPlayground() {
                 <button
                   type="button"
                   onClick={() => handleCopy("auto-html")}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold text-sky-200 transition hover:border-sky-400 hover:bg-sky-500/20 active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#a7b49a] bg-[#e4e9d9] px-3.5 py-2 text-xs font-semibold text-[#315b40] transition hover:border-sky-400 hover:bg-sky-500/20 active:scale-[0.98]"
                 >
                   {copiedType === "auto-html" ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-[#3f6846]" />
                       Copied Auto-Theme
                     </>
                   ) : (
@@ -729,57 +721,57 @@ export function ChibiPlayground() {
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#61705a]">
                     Markdown
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy("markdown")}
-                    className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-emerald-400"
+                    className="inline-flex items-center gap-1 text-[11px] text-[#526652] hover:text-[#3f6846]"
                   >
                     <Copy className="h-3 w-3" />
                     Copy
                   </button>
                 </div>
-                <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90 p-3 font-mono text-[11px] leading-relaxed text-emerald-300">
+                <pre className="overflow-x-auto rounded-xl border border-[#d2d3bf] bg-[#e9e7d8] p-3 font-mono text-[11px] leading-relaxed text-[#315b40]">
                   <code>{markdownSnippet}</code>
                 </pre>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#61705a]">
                     HTML
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy("html")}
-                    className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-emerald-400"
+                    className="inline-flex items-center gap-1 text-[11px] text-[#526652] hover:text-[#3f6846]"
                   >
                     <Copy className="h-3 w-3" />
                     Copy
                   </button>
                 </div>
-                <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90 p-3 font-mono text-[11px] leading-relaxed text-sky-300">
+                <pre className="overflow-x-auto rounded-xl border border-[#d2d3bf] bg-[#e9e7d8] p-3 font-mono text-[11px] leading-relaxed text-[#315b40]">
                   <code>{htmlSnippet}</code>
                 </pre>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#61705a]">
                     Auto-Theme HTML (&lt;picture&gt;)
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy("auto-html")}
-                    className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-emerald-400"
+                    className="inline-flex items-center gap-1 text-[11px] text-[#526652] hover:text-[#3f6846]"
                   >
                     <Copy className="h-3 w-3" />
                     Copy
                   </button>
                 </div>
-                <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90 p-3 font-mono text-[11px] leading-relaxed text-violet-300">
+                <pre className="overflow-x-auto rounded-xl border border-[#d2d3bf] bg-[#e9e7d8] p-3 font-mono text-[11px] leading-relaxed text-[#526652]">
                   <code>{autoThemeHtmlSnippet}</code>
                 </pre>
               </div>

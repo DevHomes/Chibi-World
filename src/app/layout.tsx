@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "../components/composer.css";
+import "./studio.css";
 
 export const metadata: Metadata = {
-  title: "readme-chibi — Animated SVG Chibis for GitHub READMEs",
-  description:
-    "Generate customizable, CSS-animated SVG chibi characters sitting on a ledge and swinging their legs for your GitHub profile README.",
+  title: "Chibi World — Character Workshop",
+  description: "Create animated chibi characters and compose illustrated GitHub profile banners.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body className="min-h-screen bg-[#090d16] font-sans text-[#e6edf3] selection:bg-emerald-500/30 selection:text-emerald-200">
-        {children}
-      </body>
-    </html>
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Browser extensions may add attributes to the document element before hydration.
+  return <html lang="en" suppressHydrationWarning>
+    <body>{children}</body>
+  </html>;
 }

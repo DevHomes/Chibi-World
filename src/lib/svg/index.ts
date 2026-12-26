@@ -18,7 +18,7 @@ import {
  * Contains zero <script>, zero external fonts, and zero external image URLs.
  * Character artwork is inlined via base64 data URIs inside <image> elements.
  */
-export function renderChibiSvg(config: ChibiConfig): string {
+export function renderChibiSvg(config: ChibiConfig, transparentBackground = false): string {
   const palette = THEME_PALETTES[config.theme];
   const dims = SIZE_DIMENSIONS[config.size];
 
@@ -49,7 +49,7 @@ export function renderChibiSvg(config: ChibiConfig): string {
   const ledgeMarkup = renderLedge(config.ledge, palette);
   const bubbleMarkup = renderSpeechBubble(config.text, palette);
 
-  const bgRect = palette.background
+  const bgRect = palette.background && !transparentBackground
     ? `<rect x="0" y="0" width="${SVG_WIDTH}" height="${SVG_HEIGHT}" fill="${palette.background}" />`
     : "";
 
