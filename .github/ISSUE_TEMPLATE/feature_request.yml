@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest an improvement to Chibi World.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature summary
+      description: Briefly describe the idea.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What would this help a user or contributor do?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe how you imagine it working.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Are there other approaches or workarounds?
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add relevant examples, sketches, or screenshots if useful.

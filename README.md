@@ -12,13 +12,13 @@
   <a href="https://chibi-world-sand.vercel.app/">
     <img src="https://img.shields.io/badge/Live%20Demo-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
   </a>
-  <a href="https://github.com/Arjun2066/Chibi-World">
+  <a href="https://github.com/DevHomes/Chibi-World">
     <img src="https://img.shields.io/badge/Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="Repository" />
   </a>
   <a href="#getting-started">
     <img src="https://img.shields.io/badge/Getting%20Started-2ea44f?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Getting Started" />
   </a>
-  <a href="#character-api">
+  <a href="#add-a-chibi-to-your-github-readme">
     <img src="https://img.shields.io/badge/Character%20API-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="Character API" />
   </a>
 </p>
@@ -27,6 +27,14 @@
 <p align="center">
   Next.js · React · TypeScript · Tailwind CSS
 </p>
+
+## Demo
+
+<div align="center">
+  <img src="./assets/chibi-banner%20%285%29.gif" alt="Animated Chibi World banner export" width="200" />
+  <br />
+  <sub>An animated banner exported from Composer.</sub>
+</div>
 
 ---
 
@@ -104,4 +112,61 @@ Once your instance is deployed, use the following Markdown:
 </p>
 
 ```markdown
-![My Chibi](https://YOUR_DEPLOYMENT/api/chibi?char=coder&theme=transparent)
+![Coder Chibi](https://YOUR_DEPLOYMENT/api/chibi?char=coder&theme=transparent&text=coffee+%26+code)
+```
+
+The endpoint also accepts `speed`, `ledge`, `vibe`, `size`, and `text`. Studio can generate Markdown, HTML, and auto-theme HTML for your current selection.
+
+## Tech stack
+
+- **Next.js** and **React** for the pages and API route
+- **TypeScript** for application and rendering logic
+- **Tailwind CSS** and custom CSS for the interface
+- **SVG and CSS animations** for the characters
+- **Canvas** and a local GIF encoder for browser-side export
+- **Lucide React** for interface icons
+
+## Getting started
+
+Install dependencies and start the development server with pnpm.
+
+```bash
+pnpm install
+pnpm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Studio is at [`/studio`](http://localhost:3000/studio) and Composer is at [`/composer`](http://localhost:3000/composer).
+
+Run the project checks with
+
+```bash
+pnpm run lint
+pnpm run typecheck
+pnpm run test
+pnpm run build
+```
+
+## Project structure
+
+```text
+assets/                 Project artwork and screenshots
+public/                 Static assets
+src/app/                Pages, styles, and the /api/chibi route
+src/components/         Studio, Composer, and shared interface
+src/lib/svg/            Character SVG rendering and animations
+src/lib/composer/       Layer layout, GIF rendering, and transfer
+src/assets/             Character image layers
+tests/                  Rendering and composition tests
+```
+
+## Contributions
+
+First-time contributors are welcome. Read the [contribution guide](CONTRIBUTING.md) for setup, project conventions, and the pull request workflow, and the [Code of Conduct](CODE_OF_CONDUCT.md) for community expectations.
+
+- [Report a bug](https://github.com/DevHomes/Chibi-World/issues/new?template=bug_report.yml) with steps to reproduce it.
+- [Request a feature](https://github.com/DevHomes/Chibi-World/issues/new?template=feature_request.yml) and describe the problem it would solve.
+- Open a pull request with a focused change and the checks you ran.
+
+## License
+
+The repository does not currently include a license file.
