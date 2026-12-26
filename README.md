@@ -107,7 +107,7 @@ Once your instance is deployed, use the following Markdown:
 
 
 ```markdown
-![Coder Chibi](https://YOUR_DEPLOYMENT/api/chibi?char=coder&theme=transparent&text=coffee+%26+code)
+![Coder Chibi](https://chibi-world-sand.vercel.app/api/chibi?char=coder&theme=transparent&text=coffee+%26+code)
 ```
 
 The endpoint also accepts `speed`, `ledge`, `vibe`, `size`, and `text`. Studio can generate Markdown, HTML, and auto-theme HTML for your current selection.
@@ -123,9 +123,11 @@ The endpoint also accepts `speed`, `ledge`, `vibe`, `size`, and `text`. Studio c
 
 ## Getting started
 
-Install dependencies and start the development server with pnpm.
+Clone the repository, then install dependencies and start the development server with pnpm.
 
 ```bash
+git clone https://github.com/DevHomes/Chibi-World.git
+cd Chibi-World
 pnpm install
 pnpm run dev
 ```
@@ -164,4 +166,4 @@ First-time contributors are welcome. Read the [contribution guide](CONTRIBUTING.
 
 ## License
 
-The repository does not currently include a license file.
+Chibi World is available under the [MIT License](LICENSE).
