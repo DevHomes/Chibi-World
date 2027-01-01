@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CharacterPreview } from "./CharacterPreview";
 import { useRouter } from "next/navigation";
 import { readConfig, STUDIO_KEY, TRANSFER_KEY } from "@/lib/composer/character-config";
 import {
@@ -620,17 +621,12 @@ export function ChibiPlayground() {
                       : ""
                   }`}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <CharacterPreview
+                    key={apiPath}
                     src={apiPath}
                     width={dims.width}
                     height={dims.height}
                     alt={`Animated ${charMeta.label} chibi character sitting on a ledge`}
-                    className="block select-none"
-                    style={{
-                      width: `${dims.width}px`,
-                      height: `${dims.height}px`,
-                    }}
                   />
                 </div>
               </div>

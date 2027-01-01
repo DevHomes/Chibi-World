@@ -47,6 +47,5 @@
 .composer-url input { display:block; width:min(100%,600px); margin-top:6px; background:var(--field); border:1px solid var(--rule); border-radius:3px; padding:9px; color:var(--ink); }
 .composer-url input::placeholder { color:var(--detail); }
 .composer pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--code); padding:13px; border:1px solid var(--rule); border-radius:3px; font:12px/1.5 var(--mono); margin:10px 0; }
-.composer-error { color:var(--error); margin-top:10px; }
 @media(max-width:850px) { .composer-workspace { grid-template-columns:1fr; } .composer-controls { grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); } }
 @media(max-width:480px) { .composer-preview-panel,.composer-card { padding:13px; } .composer-upload-row { flex-wrap:wrap; } }
