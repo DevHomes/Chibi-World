@@ -6,13 +6,13 @@
   body {
     min-height: 100vh;
     margin: 0;
-    background: #f5f1e6;
-    color: #244333;
+    background: var(--paper);
+    color: var(--ink);
     font-family: "Segoe UI", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   button, input { font: inherit; }
-  :focus-visible { outline: 2px solid #52764d; outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 }
 
 .readme-checker-dark {

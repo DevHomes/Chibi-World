@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "./ThemeToggle";
 
 type Section = "home" | "studio" | "composer";
 
@@ -12,6 +13,7 @@ export function SiteHeader({ section }: { section: Section }) {
       <nav className="site-nav" aria-label="Main navigation">
         <Link href="/studio" aria-current={section === "studio" ? "page" : undefined}>Character Studio</Link>
         <Link href="/composer" aria-current={section === "composer" ? "page" : undefined}>Banner Composer</Link>
+        <ThemeToggle />
       </nav>
     </div>
   </header>;
