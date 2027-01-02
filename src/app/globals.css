@@ -29,3 +29,25 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+.operation-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--coral);
+  background: var(--paper-light);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.operation-status svg { flex: none; }
+.operation-status[data-state="success"] { border-color: var(--forest); color: var(--forest); }
+.operation-status[data-state="error"] { border-color: var(--error); color: var(--error); }
+.operation-status button { cursor: pointer; text-decoration: underline; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .operation-status[data-state="loading"] svg { animation: status-spin 1s linear infinite; }
+}
+@keyframes status-spin { to { transform: rotate(1turn); } }

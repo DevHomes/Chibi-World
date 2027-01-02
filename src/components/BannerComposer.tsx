@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { OperationStatus } from "./OperationStatus";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { StudioAtmosphere } from "./StudioAtmosphere";
 import { ArrowDown, ArrowUp, Check, Copy, Download, ImagePlus, Layers, Plus, RotateCcw, Trash2, Upload, WandSparkles } from "lucide-react";
@@ -21,7 +22,8 @@ export function BannerComposer() {
   const [banner, setBanner] = useState<{ src: string; width: number; height: number; name: string } | null>(null);
   const [error, setError] = useState("");
   const [uploadError, setUploadError] = useState("");
-  const [uploading, setUploading] = useState(false);
+  const [uploadState, setUploadState] = useState<"idle" | "loading" | "success">("idle");
+  const uploading = uploadState === "loading";
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<{ url: string; bytes: number } | null>(null);
   const [url, setUrl] = useState("");
@@ -35,8 +37,12 @@ export function BannerComposer() {
   const layout = useMemo(() => layoutComposition(banner?.width ?? 900, banner?.height ?? 260, items), [banner, items]);
 
   useEffect(() => {
-    const sample = createSampleBanner();
-    setBanner({ src: sample.toDataURL(), width: 900, height: 260, name: "Studio sample" });
+    try {
+      const sample = createSampleBanner();
+      setBanner({ src: sample.toDataURL(), width: 900, height: 260, name: "Studio sample" });
+    } catch {
+      setUploadError("Could not create the sample banner. Try uploading an image.");
+    }
   }, []);
   useEffect(() => {
     if (initialized.current) return;
@@ -107,10 +113,10 @@ export function BannerComposer() {
     const next = [...items]; [next[index], next[target]] = [next[target], next[index]]; update(next);
   }
   async function upload(file?: File) {
-    if (!file) return;
+    if (!file || uploading || progress !== null) return;
     const request = ++uploadRequest.current;
     setUploadError("");
-    setUploading(true);
+    setUploadState("loading");
     try {
       validateImageFile(file);
       const objectUrl = URL.createObjectURL(file);
@@ -127,23 +133,26 @@ export function BannerComposer() {
         setBanner({ src: canvas.toDataURL("image/png"), ...dimensions, name: file.name });
         setItems(previous => previous.map(item => fitPlacement(item, dimensions.width, dimensions.height))); setHistory([]);
         invalidate();
+        setUploadState("success");
       } finally { URL.revokeObjectURL(objectUrl); }
     } catch (err) {
-      if (request === uploadRequest.current) setUploadError(err instanceof Error ? err.message : "Unable to read image.");
-    } finally {
-      if (request === uploadRequest.current) setUploading(false);
+      if (request !== uploadRequest.current) return;
+      setUploadState("idle");
+      const message = err instanceof Error ? err.message : "Unable to read image.";
+      setUploadError(`${message} Try another file.`);
     }
   }
   async function exportGif() {
-    if (!banner) return;
+    if (!banner || uploading || progress !== null) return;
     invalidate(); setProgress(0);
     try {
       const image = await loadImage(banner.src);
       const blob = await exportComposition(layout, banner.height, image, setProgress);
       const objectUrl = URL.createObjectURL(blob);
       exportRef.current = objectUrl; setResult({ url: objectUrl, bytes: blob.size });
-    } catch (err) { setError(err instanceof Error ? err.message : "GIF export failed."); }
-    finally { setProgress(null); }
+    } catch (err) {
+      setError(`${err instanceof Error ? err.message : "GIF export failed."} Try exporting again.`);
+    } finally { setProgress(null); }
   }
   const snippet = `<p align="center">\n  <img src="${url.trim().replace(/&/g, "&amp;").replace(/"/g, "&quot;") || "YOUR_BANNER_URL"}" width="100%" alt="Animated chibi banner" />\n</p>`;
   async function copySnippet() {
@@ -179,10 +188,10 @@ export function BannerComposer() {
         </div>
         <div className="composer-caption"><span>{layout.width} × {layout.height} px</span><span>Click a chibi to select it</span></div>
         <div className="composer-upload-row">
-          <div><div className="composer-kicker">BACKGROUND</div><strong>{banner?.name ?? "Loading sample"}</strong></div>
+          <div><div className="composer-kicker">BACKGROUND</div><strong>{banner?.name ?? (uploadError ? "No banner" : "Loading sample")}</strong></div>
           <label className="composer-btn composer-upload-picker">
             <Upload size={16} /> {uploading ? "Loading banner…" : "Upload banner"}
-            <input type="file" aria-label="Upload banner" accept="image/png,image/jpeg,image/webp"
+            <input disabled={uploading || progress !== null} aria-busy={uploading} type="file" aria-label="Upload banner" accept="image/png,image/jpeg,image/webp"
               onChange={e => {
                 const file = e.currentTarget.files?.[0];
                 e.currentTarget.value = "";
@@ -191,7 +200,11 @@ export function BannerComposer() {
           </label>
         </div>
         <p className="composer-help">PNG, JPEG or WebP · up to 12 MB · resized to fit 1000 × 600</p>
-        {uploadError && <p role="alert" className="composer-error">{uploadError}</p>}
+        <div role="status">
+          {uploading && <OperationStatus state="loading">Processing banner…</OperationStatus>}
+          {uploadState === "success" && <OperationStatus state="success">Banner ready.</OperationStatus>}
+        </div>
+        {uploadError && <OperationStatus state="error">{uploadError}</OperationStatus>}
       </section>
       <aside className="composer-controls">
         <section className="composer-card">
@@ -237,14 +250,17 @@ export function BannerComposer() {
         <div className="composer-kicker">03 / EXPORT</div><h2>GitHub README</h2>
         <p className="composer-help">Export a looping GIF, upload it to your repository, then paste its image URL below.</p>
         <div className="composer-actions">
-          <button className="composer-primary" disabled={uploading} onClick={() => void exportGif()}>{progress !== null ? `Rendering ${progress}%` : <><ImagePlus size={17} /> Export animated GIF</>}</button>
+          <button className="composer-primary" disabled={!banner || uploading || progress !== null} aria-busy={progress !== null} onClick={() => void exportGif()}>{progress !== null ? `Rendering ${progress}%` : <><ImagePlus size={17} /> Export animated GIF</>}</button>
           {result && <a className="composer-btn" href={result.url} download="chibi-banner.gif"><Download size={16} /> Download GIF</a>}
         </div>
-        {result && <p className="composer-help">GIF ready · {(result.bytes / 1024 / 1024).toFixed(2)} MB</p>}
+        <div role="status">
+          {progress !== null && <OperationStatus state="loading">Rendering animated GIF…</OperationStatus>}
+          {result && <OperationStatus state="success">GIF ready · {(result.bytes / 1024 / 1024).toFixed(2)} MB</OperationStatus>}
+        </div>
+        {error && <OperationStatus state="error">{error}</OperationStatus>}
         <label className="composer-url">Hosted GIF URL (optional)<input type="url" placeholder="https://raw.githubusercontent.com/..." value={url} onChange={e => setUrl(e.target.value)} /></label>
         <pre>{snippet}</pre>
         <button className="composer-btn" onClick={() => void copySnippet()}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? "Copied" : "Copy README snippet"}</button>
-        {error && <p role="alert" className="composer-error">{error}</p>}
       </section>
     </fieldset>
   </main><SiteFooter /></div>;

@@ -25,9 +25,10 @@
 .composer-btn:hover,.composer-library button:hover,.composer-layers button:hover { background:var(--sage); }
 .composer-primary { background:var(--forest); border-color:var(--forest); color:var(--paper-light); }
 .composer-primary:hover { background:var(--ink); }
-.composer button:disabled { opacity:.48; cursor:not-allowed; }
+.composer button:disabled,.composer-upload-picker:has(input:disabled) { opacity:.48; cursor:not-allowed; }
 .composer-upload-picker { position:relative; overflow:hidden; }
 .composer-upload-picker input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.composer-upload-picker input:disabled { cursor:not-allowed; }
 .composer-upload-picker:focus-within { outline:2px solid var(--forest); outline-offset:3px; }
 .composer-library { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .composer-library button { padding:4px 7px; }
@@ -47,6 +48,5 @@
 .composer-url input { display:block; width:min(100%,600px); margin-top:6px; background:var(--field); border:1px solid var(--rule); border-radius:3px; padding:9px; color:var(--ink); }
 .composer-url input::placeholder { color:var(--detail); }
 .composer pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--code); padding:13px; border:1px solid var(--rule); border-radius:3px; font:12px/1.5 var(--mono); margin:10px 0; }
-.composer-error { color:var(--error); margin-top:10px; }
 @media(max-width:850px) { .composer-workspace { grid-template-columns:1fr; } .composer-controls { grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); } }
 @media(max-width:480px) { .composer-preview-panel,.composer-card { padding:13px; } .composer-upload-row { flex-wrap:wrap; } }
