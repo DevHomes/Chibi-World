@@ -6,7 +6,7 @@ Character Studio lets visitors customize a character and send it to Banner Compo
 
 ## Before you start
 
-- Use Node.js 24 LTS and pnpm 11.22.0 to match CI. The project uses pnpm's version 9 lockfile format. Node.js 22.13 or newer is also compatible with pnpm 11.
+- Use Node.js 24 LTS and pnpm 11.22.0 to match CI. The project uses pnpm's version 9 lockfile format. Project checks require Node.js 22.15+ on the 22.x line or Node.js 24 because the test loader uses `module.registerHooks()`.
 - Have Git and a GitHub account available.
 - For a substantial feature or a change to the character rendering approach, open an issue to discuss the idea first. Small fixes can go straight to a pull request.
 

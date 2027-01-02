@@ -28,7 +28,7 @@ export function CharacterPreview({ src, width, height, alt }: PreviewProps) {
           onError={() => setState("error")}
         />
       )}
-      <OperationStatus state={state}>
+      <OperationStatus state={state} role="status">
         {state === "loading" && "Generating character…"}
         {state === "success" && "Character ready."}
         {state === "error" && <>Could not load the character. <button type="button" onClick={() => setState("loading")}>Try again</button></>}

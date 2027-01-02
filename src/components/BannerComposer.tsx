@@ -191,7 +191,7 @@ export function BannerComposer() {
           <div><div className="composer-kicker">BACKGROUND</div><strong>{banner?.name ?? (uploadError ? "No banner" : "Loading sample")}</strong></div>
           <label className="composer-btn composer-upload-picker">
             <Upload size={16} /> {uploading ? "Loading banner…" : "Upload banner"}
-            <input disabled={uploading} aria-busy={uploading} type="file" aria-label="Upload banner" accept="image/png,image/jpeg,image/webp"
+            <input disabled={uploading || progress !== null} aria-busy={uploading} type="file" aria-label="Upload banner" accept="image/png,image/jpeg,image/webp"
               onChange={e => {
                 const file = e.currentTarget.files?.[0];
                 e.currentTarget.value = "";
@@ -200,8 +200,10 @@ export function BannerComposer() {
           </label>
         </div>
         <p className="composer-help">PNG, JPEG or WebP · up to 12 MB · resized to fit 1000 × 600</p>
-        {uploading && <OperationStatus state="loading">Processing banner…</OperationStatus>}
-        {uploadState === "success" && <OperationStatus state="success">Banner ready.</OperationStatus>}
+        <div role="status">
+          {uploading && <OperationStatus state="loading">Processing banner…</OperationStatus>}
+          {uploadState === "success" && <OperationStatus state="success">Banner ready.</OperationStatus>}
+        </div>
         {uploadError && <OperationStatus state="error">{uploadError}</OperationStatus>}
       </section>
       <aside className="composer-controls">
@@ -251,8 +253,10 @@ export function BannerComposer() {
           <button className="composer-primary" disabled={!banner || uploading || progress !== null} aria-busy={progress !== null} onClick={() => void exportGif()}>{progress !== null ? `Rendering ${progress}%` : <><ImagePlus size={17} /> Export animated GIF</>}</button>
           {result && <a className="composer-btn" href={result.url} download="chibi-banner.gif"><Download size={16} /> Download GIF</a>}
         </div>
-        {progress !== null && <OperationStatus state="loading">Rendering animated GIF…</OperationStatus>}
-        {result && <OperationStatus state="success">GIF ready · {(result.bytes / 1024 / 1024).toFixed(2)} MB</OperationStatus>}
+        <div role="status">
+          {progress !== null && <OperationStatus state="loading">Rendering animated GIF…</OperationStatus>}
+          {result && <OperationStatus state="success">GIF ready · {(result.bytes / 1024 / 1024).toFixed(2)} MB</OperationStatus>}
+        </div>
         {error && <OperationStatus state="error">{error}</OperationStatus>}
         <label className="composer-url">Hosted GIF URL (optional)<input type="url" placeholder="https://raw.githubusercontent.com/..." value={url} onChange={e => setUrl(e.target.value)} /></label>
         <pre>{snippet}</pre>

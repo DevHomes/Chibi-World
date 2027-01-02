@@ -25,9 +25,10 @@
 .composer-btn:hover,.composer-library button:hover,.composer-layers button:hover { background:var(--sage); }
 .composer-primary { background:var(--forest); border-color:var(--forest); color:var(--paper-light); }
 .composer-primary:hover { background:var(--ink); }
-.composer button:disabled { opacity:.48; cursor:not-allowed; }
+.composer button:disabled,.composer-upload-picker:has(input:disabled) { opacity:.48; cursor:not-allowed; }
 .composer-upload-picker { position:relative; overflow:hidden; }
 .composer-upload-picker input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.composer-upload-picker input:disabled { cursor:not-allowed; }
 .composer-upload-picker:focus-within { outline:2px solid var(--forest); outline-offset:3px; }
 .composer-library { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .composer-library button { padding:4px 7px; }

@@ -53,6 +53,8 @@ function upload(file) {
 
 test("banner upload rejects invalid files, blocks duplicates and recovers after a decode error", async (t) => {
   await mountComposer(t);
+  const region = find('.composer-preview-panel [role="status"]');
+  assert.ok(region);
   const input = find('input[type="file"]');
   const file = new File(["image"], "forest.png", { type: "image/png" });
   const decode = Promise.withResolvers();
@@ -63,13 +65,16 @@ test("banner upload rejects invalid files, blocks duplicates and recovers after 
 
   await upload(file);
   assert.equal(find('[role="alert"]'), null);
-  assert.match(status(), /Processing/);
+  assert.match(region.textContent, /Processing/);
+  assert.equal(region.querySelector('[role="status"]'), null);
   assert.ok(input.disabled && find(".composer-primary").disabled);
   assert.ok(!find(".composer-library button").matches(":disabled"));
   await upload(file);
   assert.equal(load.mock.callCount(), 1);
   await act(async () => decode.reject(new Error("Could not decode image.")));
   assert.match(find('[role="alert"]').textContent, /decode/);
+  assert.ok(region.isConnected);
+  assert.equal(region.textContent, "");
   assert.equal(input.disabled, false);
   assert.equal(find(".composition-banner").getAttribute("src"), "sample.png");
 
@@ -86,7 +91,8 @@ test("banner upload rejects invalid files, blocks duplicates and recovers after 
     () => "forest.png",
   );
   await upload(file);
-  assert.match(status(), /Banner ready/);
+  assert.match(region.textContent, /Banner ready/);
+  assert.equal(region.querySelector('[role="status"]'), null);
   assert.equal(find(".composition-banner").getAttribute("src"), "forest.png");
   assert.equal(find(".composer-primary").disabled, false);
 });
@@ -103,23 +109,33 @@ test("GIF export announces progress, prevents repeated exports and supports retr
       return pending.promise;
     },
   );
+  const region = find('#banner-export [role="status"]');
+  assert.ok(region);
+  const input = find('input[type="file"]');
   const button = find(".composer-primary");
   await click(button);
   assert.match(button.textContent, /42%/);
-  assert.match(status(), /Rendering/);
+  assert.match(region.textContent, /Rendering/);
+  assert.equal(region.querySelector('[role="status"]'), null);
   assert.ok(button.matches(":disabled"));
+  assert.equal(input.disabled, true);
   assert.ok(!find("nav button").matches(":disabled"));
   await click(button);
   assert.equal(encode.mock.callCount(), 1);
   await act(async () => pending.reject(new Error("Rendering failed.")));
   assert.match(find('[role="alert"]').textContent, /Try exporting again/);
+  assert.ok(region.isConnected);
+  assert.equal(region.textContent, "");
   assert.ok(!button.matches(":disabled"));
+  assert.equal(input.disabled, false);
   assert.equal(find("a[download]"), null);
 
   encode.mock.mockImplementation(async () => new Blob(["GIF"]));
   await click(button);
   assert.equal(find('[role="alert"]'), null);
-  assert.match(status(), /GIF ready/);
+  assert.match(region.textContent, /GIF ready/);
+  assert.equal(region.querySelector('[role="status"]'), null);
+  assert.equal(input.disabled, false);
   assert.equal(find("a[download]").download, "chibi-banner.gif");
 });
 
