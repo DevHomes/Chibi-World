@@ -2,9 +2,10 @@
 
 Describe the change and why it is useful.
 
-## Related issue
+## Related issues
 
-Link an issue if applicable.
+<!-- Link the issue this PR addresses. Use GitHub closing keywords where applicable. -->
+Closes #ISSUE_NUMBER
 
 ## Type of change
 
